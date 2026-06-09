@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Разные цены в магазине и на сайте — Shopify · Feel My Skin</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root{
+  --primary:#028090; --primary-light:#04a99b; --primary-dark:#016a70;
+  --secondary:#ffd60a; --accent:#ff006e;
+  --success:#2a9d8f; --warning:#e76f51; --danger:#d62828;
+  --light-bg:#f5f7f8; --text-dark:#2b2b2b; --text-light:#666;
+  --border-color:#ddd; --shadow:0 2px 8px rgba(0,0,0,.1); --shadow-lg:0 4px 16px rgba(0,0,0,.15);
+}
+html,body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:var(--text-dark);background:#fff;line-height:1.65;}
+body{display:flex;flex-direction:column;min-height:100%;}
+.header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);color:#fff;padding:2.2rem 2rem;text-align:center;box-shadow:var(--shadow-lg);position:sticky;top:0;z-index:100;}
+.header h1{font-size:2rem;margin-bottom:.4rem;}
+.header p{font-size:1rem;opacity:.95;font-style:italic;}
+.header .meta{margin-top:.6rem;font-size:.8rem;opacity:.85;font-style:normal;}
+.container{display:flex;flex:1;max-width:1320px;margin:0 auto;width:100%;gap:2rem;padding:2rem;}
+.sidebar{width:280px;position:sticky;top:130px;height:fit-content;background:var(--light-bg);border-radius:8px;padding:1.5rem;box-shadow:var(--shadow);border:1px solid var(--border-color);}
+.sidebar h3{color:var(--primary);font-size:1rem;margin-bottom:1rem;text-transform:uppercase;letter-spacing:.5px;}
+.sidebar-nav{list-style:none;}
+.sidebar-nav li{margin-bottom:.35rem;}
+.sidebar-nav a{display:block;padding:.6rem .9rem;color:var(--text-dark);text-decoration:none;border-left:3px solid transparent;transition:all .25s;font-size:.92rem;border-radius:0 4px 4px 0;}
+.sidebar-nav a:hover{background:#fff;border-left-color:var(--primary);color:var(--primary);transform:translateX(3px);}
+.main-content{flex:1;min-width:0;}
+.section{background:#fff;border:1px solid var(--border-color);border-radius:8px;margin-bottom:1.6rem;overflow:hidden;box-shadow:var(--shadow);}
+.section-header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);color:#fff;padding:1.2rem 1.5rem;display:flex;align-items:center;gap:.8rem;}
+.section-header .num{background:rgba(255,255,255,.22);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.section-header h2{font-size:1.3rem;margin:0;}
+.section-content{padding:1.7rem;}
+.section-content p{margin-bottom:1rem;}
+.section-content h4{color:var(--primary-dark);margin:1.2rem 0 .5rem;font-size:1.05rem;}
+.lead{font-size:1.05rem;}
+.alert{padding:1rem 1.1rem;border-radius:6px;margin:1.2rem 0;border-left:4px solid;display:flex;align-items:flex-start;gap:.8rem;}
+.alert-success{background:#d4f3ee;border-color:var(--success);color:#0f5a4f;}
+.alert-warning{background:#fff3cd;border-color:var(--warning);color:#8a4b29;}
+.alert-danger{background:#f8d7da;border-color:var(--danger);color:#721c24;}
+.alert-info{background:#e3f1f3;border-color:var(--primary);color:#08525c;}
+.alert-icon{font-size:1.25rem;flex-shrink:0;line-height:1.4;}
+.step{background:var(--light-bg);padding:1.2rem 1.3rem;border-left:4px solid var(--primary);margin-bottom:1.1rem;border-radius:0 6px 6px 0;}
+.step h4{color:var(--primary);margin:0 0 .4rem;font-size:1.05rem;}
+.step p{margin:.4rem 0;font-size:.96rem;}
+code{background:#eef2f3;padding:.15rem .45rem;border-radius:3px;font-family:'Courier New',monospace;color:var(--accent);font-size:.9em;}
+.path{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35rem;background:#08525c;color:#fff;padding:.45rem .7rem;border-radius:6px;font-size:.9rem;margin:.5rem 0;font-weight:600;}
+.path .seg{background:rgba(255,255,255,.16);padding:.1rem .5rem;border-radius:4px;}
+.path .arr{opacity:.7;}
+ul.clean{padding-left:1.3rem;}
+ul.clean li{margin-bottom:.5rem;}
+table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:.95rem;}
+th{background:var(--primary);color:#fff;padding:.7rem;text-align:left;}
+td{padding:.7rem;border-bottom:1px solid var(--border-color);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:nth-child(even) td{background:#fafbfb;}
+.diagram{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;margin:1.5rem 0;}
+.node{border:2px solid var(--primary);border-radius:10px;padding:1rem 1.2rem;text-align:center;background:#fff;min-width:150px;box-shadow:var(--shadow);}
+.node .t{font-weight:700;color:var(--primary-dark);}
+.node .price{font-size:1.4rem;font-weight:800;margin-top:.3rem;}
+.node.site{border-color:#8a8a8a;}
+.node.site .t{color:#555;}
+.node.store{border-color:var(--accent);}
+.node.store .t{color:var(--accent);}
+.arrow{font-size:1.8rem;color:var(--primary);}
+.faq{border:1px solid var(--border-color);border-radius:6px;margin-bottom:.7rem;overflow:hidden;}
+.faq summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:600;background:var(--light-bg);color:var(--primary-dark);list-style:none;}
+.faq summary::-webkit-details-marker{display:none;}
+.faq summary::before{content:"▸ ";color:var(--primary);}
+.faq[open] summary::before{content:"▾ ";}
+.faq .a{padding:.9rem 1.1rem;border-top:1px solid var(--border-color);}
+.pill{display:inline-block;background:var(--secondary);color:#5a4a00;font-weight:700;font-size:.72rem;padding:.12rem .55rem;border-radius:20px;vertical-align:middle;margin-left:.4rem;}
+.footer{background:#1a2a2c;color:#cdd6d8;padding:1.6rem 2rem;font-size:.85rem;text-align:center;line-height:1.7;}
+.footer a{color:var(--primary-light);}
+.mock{border:1px solid var(--border-color);border-radius:8px;overflow:hidden;margin:1.1rem 0;box-shadow:var(--shadow);}
+.mock-bar{background:#08525c;color:#fff;padding:.5rem .9rem;font-size:.85rem;font-weight:600;}
+.mock-body{padding:1rem;background:#fff;}
+.field{border:1px solid var(--border-color);border-radius:6px;padding:.6rem .8rem;margin:.5rem 0;background:#fafbfb;}
+.field .lbl{font-size:.78rem;color:var(--text-light);text-transform:uppercase;letter-spacing:.4px;}
+.field .val{font-weight:600;}
+.btn-demo{display:inline-block;background:var(--primary);color:#fff;padding:.4rem .9rem;border-radius:6px;font-size:.85rem;font-weight:600;}
+@media(max-width:1024px){.container{flex-direction:column;padding:1rem;}.sidebar{width:100%;position:static;}.header h1{font-size:1.55rem;}}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>Разные цены в магазине и на сайте</h1>
+  <p>Как настроить отдельные цены для розничной точки в Shopify — без второго магазина и без влияния на сайт</p>
+  <div class="meta">Feel My Skin · инструкция для Vica · John Galt Finance · обновлено 09.06.2026</div>
+</header>
+
+<div class="container">
+  <aside class="sidebar">
+    <h3>Содержание</h3>
+    <ul class="sidebar-nav">
+      <li><a href="#tldr">Коротко: суть</a></li>
+      <li><a href="#why">Почему касса показывает цену с сайта</a></li>
+      <li><a href="#need">Что понадобится</a></li>
+      <li><a href="#how">Как это работает</a></li>
+      <li><a href="#s1">Шаг 1 — рынок для точки</a></li>
+      <li><a href="#s2">Шаг 2 — каталог с ценами</a></li>
+      <li><a href="#s3">Шаг 3 — проверить</a></li>
+      <li><a href="#edit">Как менять цены потом</a></li>
+      <li><a href="#promo">Акции и скидки</a></li>
+      <li><a href="#now">Что делать на кассе сейчас</a></li>
+      <li><a href="#faq">Частые вопросы</a></li>
+      <li><a href="#sh">Saint-Honoré</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+
+    <section class="section" id="tldr">
+      <div class="section-header"><span class="num">✦</span><h2>Коротко: в чём суть</h2></div>
+      <div class="section-content">
+        <p class="lead">В Shopify можно сделать так, чтобы <strong>один и тот же товар</strong> стоил одну цену на сайте и другую на кассе в магазине. Товар остаётся один, штрихкод один, остаток на складе общий — меняется только цена на кассе.</p>
+        <div class="alert alert-success"><span class="alert-icon">✓</span><div>
+          <strong>Второй магазин Shopify не нужен.</strong> Копии товаров создавать не нужно. Тариф <strong>POS Pro</strong> у вас уже подключён — докупать ничего не требуется.
+        </div></div>
+        <p>Делается это через штатную функцию Shopify — <strong>Retail markets</strong> (розничные рынки) <span class="pill">POS Pro</span>. Принцип такой: создаём «рынок» для вашей точки и привязываем к нему <strong>каталог</strong> с магазинными ценами. После этого касса в этой точке автоматически берёт цену из каталога, а сайт остаётся без изменений.</p>
+        <p>Ниже — по шагам, с подсказками, где какие кнопки. Настройка занимает 10–15 минут на одну точку.</p>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="section-header"><span class="num">?</span><h2>Почему сейчас касса показывает цену с сайта</h2></div>
+      <div class="section-content">
+        <p>Потому что для магазина <strong>пока не создан отдельный каталог цен</strong>. Когда каталога нет, касса берёт обычную цену товара — а это и есть цена с сайта. Это <strong>не поломка</strong>: так и должно быть до настройки. Как только мы создадим каталог для точки (шаги ниже) — касса начнёт брать магазинную цену.</p>
+        <div class="alert alert-danger"><span class="alert-icon">⛔</span><div>
+          <strong>Важно: не меняйте цену в самой карточке товара,</strong> чтобы «поднять цену для магазина». Цена в карточке товара — это цена и для сайта тоже. Если её изменить, поменяется цена и на сайте. Магазинные цены задаются <u>только</u> через каталог (Шаг 2) — тогда сайт не затрагивается.
+        </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="need">
+      <div class="section-header"><span class="num">✓</span><h2>Что понадобится (проверка перед началом)</h2></div>
+      <div class="section-content">
+        <ul class="clean">
+          <li><strong>Тариф POS Pro</strong> — у вас уже есть. ✓</li>
+          <li><strong>Приложение Shopify POS на кассе версии 10.3 или выше.</strong> Если касса на старой версии — обновите приложение в App Store / Google Play. Без этого функция не заработает.</li>
+          <li><strong>Доступ к разделу Markets</strong> в админке Shopify (он есть у владельца аккаунта по умолчанию).</li>
+          <li><strong>Список товаров с магазинными ценами.</strong> Либо: «в магазине всё дороже сайта на N %» — тогда достаточно одной цифры. Либо: конкретная цена по отдельным товарам.</li>
+        </ul>
+        <div class="alert alert-info"><span class="alert-icon">ℹ️</span><div>
+          У вас одна компания и одна валюта (евро) — это нормально и ничего не усложняет. Каталог управляет именно <strong>ценами</strong> в магазине; валюта на кассе остаётся та же (€).
+        </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="section-header"><span class="num">◎</span><h2>Как это работает — на примере</h2></div>
+      <div class="section-content">
+        <p>Возьмём сыворотку <strong>#OOTD</strong>. На сайте — 29 €. В магазине хотите продавать за 34 €.</p>
+        <div class="diagram">
+          <div class="node site"><div class="t">Сайт (онлайн)</div><div class="price">29 €</div><div style="font-size:.8rem;color:#777">обычная цена товара</div></div>
+          <div class="arrow">→</div>
+          <div class="node store"><div class="t">Каталог магазина</div><div class="price">34 €</div><div style="font-size:.8rem;color:#777">цена для точки Clichy</div></div>
+          <div class="arrow">→</div>
+          <div class="node"><div class="t">Касса в Clichy</div><div class="price">34 €</div><div style="font-size:.8rem;color:#777">берёт цену из каталога</div></div>
+        </div>
+        <p>Товар один и тот же, остаток общий. На сайте покупатель платит 29 €, а на кассе пробьётся 34 € — потому что у точки есть свой каталог с этой ценой.</p>
+      </div>
+    </section>
+
+    <section class="section" id="s1">
+      <div class="section-header"><span class="num">1</span><h2>Шаг 1 — создать рынок (Retail market) для точки</h2></div>
+      <div class="section-content">
+        <p>Открываем раздел Markets и создаём новый рынок для вашего магазина.</p>
+        <div class="path"><span class="seg">Shopify admin</span><span class="arr">›</span><span class="seg">Settings</span><span class="arr">›</span><span class="seg">Markets</span><span class="arr">›</span><span class="seg">Add market</span></div>
+        <div class="step"><h4>1.1 Назовите рынок</h4><p>Например, <code>Магазин Clichy</code> или <code>Boutique Clichy</code>. Название видите только вы.</p></div>
+        <div class="step"><h4>1.2 Самое важное: в разделе «Includes» (Включает) выберите вашу торговую точку</h4>
+          <p>Нужно выбрать именно <strong>POS location</strong> (торговую точку), а не страну. Отметьте точку, для которой настраиваете цены (например, Clichy). Если магазинные цены нужны в нескольких точках с одинаковыми ценами — можно отметить несколько.</p>
+          <div class="alert alert-warning"><span class="alert-icon">⚠️</span><div>Если на этом шаге выбрать страну (например, Францию) вместо торговой точки — цены поменяются и на сайте для Франции. Выбираем <strong>POS location</strong>.</div></div>
+        </div>
+        <div class="step"><h4>1.3 Сохраните</h4><p>Нажмите <span class="btn-demo">Save</span>. Рынок для точки создан. Теперь привяжем к нему каталог с ценами.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="s2">
+      <div class="section-header"><span class="num">2</span><h2>Шаг 2 — создать каталог с магазинными ценами</h2></div>
+      <div class="section-content">
+        <p>Каталог — это, по сути, отдельный прайс-лист для магазина.</p>
+        <div class="path"><span class="seg">Shopify admin</span><span class="arr">›</span><span class="seg">Markets</span><span class="arr">›</span><span class="seg">Catalogs</span><span class="arr">›</span><span class="seg">Create catalog</span></div>
+        <div class="step"><h4>2.1 Название и статус</h4><p>Введите название, например <code>Цены Clichy</code>. Рядом с названием выберите статус <strong>Active</strong> (Активный), чтобы каталог сразу заработал.</p></div>
+        <div class="step"><h4>2.2 Привяжите каталог к рынку из Шага 1</h4><p>Нажмите <strong>Add a market</strong> и выберите рынок <code>Магазин Clichy</code>, который создали в Шаге 1.</p></div>
+        <div class="step"><h4>2.3 Задайте цены — два способа</h4>
+          <p><strong>Способ А — всё дороже на процент (быстро).</strong> В разделе <strong>Pricing</strong> → поле <strong>Price adjustment</strong> укажите процент. Например <code>+15%</code> — и все товары в магазине станут на 15 % дороже, чем на сайте. Одно правило на весь каталог.</p>
+          <p><strong>Способ Б — своя цена по отдельным товарам.</strong> В разделе <strong>Products</strong> у нужного товара впишите конкретную цену в поле <strong>Price</strong> (например, для #OOTD — 34). Остальные товары останутся как на сайте.</p>
+          <p>Способы можно сочетать: задать общий процент и при этом отдельным товарам прописать точную цену вручную.</p>
+        </div>
+        <div class="step"><h4>2.4 Сохраните</h4><p>Нажмите <span class="btn-demo">Save</span>. Готово — у точки появился свой прайс-лист.</p></div>
+        <div class="alert alert-info"><span class="alert-icon">📄</span><div>
+          <strong>Много товаров?</strong> Цены можно загрузить файлом: в каталоге есть <strong>Import / Export</strong> (CSV). Выгружаете шаблон, проставляете цены в колонке <code>Fixed Price</code>, загружаете обратно. Удобно, если магазинных цен десятки.
+        </div></div>
+      </div>
+    </section>
+
+    <section class="section" id="s3">
+      <div class="section-header"><span class="num">3</span><h2>Шаг 3 — проверить, что всё работает</h2></div>
+      <div class="section-content">
+        <h4>Проверка в админке</h4>
+        <div class="path"><span class="seg">Products</span><span class="arr">›</span><span class="seg">View as</span><span class="arr">›</span><span class="seg">выбрать рынок «Магазин Clichy»</span></div>
+        <p>Список товаров покажет цены так, как их увидит касса этой точки. Колонка <strong>Catalogs</strong> подскажет, какой каталог применился к товару. Убедитесь, что у нужных товаров цена — магазинная.</p>
+        <h4>Проверка на кассе</h4>
+        <p>На кассе (Shopify POS) отсканируйте товар — теперь должна показываться магазинная цена, а не сайтовая. Если касса была открыта во время настройки — закройте и снова откройте приложение, чтобы цены подтянулись.</p>
+        <div class="alert alert-success"><span class="alert-icon">✓</span><div>На сайте при этом цена осталась прежней — проверьте на странице того же товара в онлайн-магазине.</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="edit">
+      <div class="section-header"><span class="num">✎</span><h2>Как менять цены потом</h2></div>
+      <div class="section-content">
+        <p>Чтобы изменить магазинную цену — заходите в тот же каталог и правите цену там, не трогая карточку товара.</p>
+        <div class="path"><span class="seg">Markets</span><span class="arr">›</span><span class="seg">Catalogs</span><span class="arr">›</span><span class="seg">Цены Clichy</span><span class="arr">›</span><span class="seg">изменить цену → Save</span></div>
+        <table>
+          <tr><th>Что нужно</th><th>Где менять</th></tr>
+          <tr><td>Изменить цену только в магазине</td><td>В каталоге (поле Price у товара). Сайт не затрагивается.</td></tr>
+          <tr><td>Изменить цену и на сайте, и в магазине</td><td>В карточке товара (общая цена). Но магазинная цена из каталога всё равно перебьёт её на кассе.</td></tr>
+          <tr><td>Добавить новый товар в магазин с особой ценой</td><td>Открыть каталог → найти товар → вписать цену.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="promo">
+      <div class="section-header"><span class="num">%</span><h2>Акции и скидки — чтобы не задеть сайт</h2></div>
+      <div class="section-content">
+        <div class="alert alert-warning"><span class="alert-icon">⚠️</span><div>
+          <strong>Правило:</strong> для акций используйте <strong>промокоды или автоматические скидки</strong> — НЕ меняйте вручную цену товара. Если поменять саму цену товара, скидка уйдёт и на сайт, и в магазин.
+        </div></div>
+        <ul class="clean">
+          <li><strong>Акция только на сайте</strong> — сделайте автоматическую скидку или промокод для онлайн-канала. В магазине цена из каталога останется прежней.</li>
+          <li><strong>Акция только в магазине</strong> — на кассе кассир применяет скидку к чеку (или используйте скидку, привязанную к точке).</li>
+          <li>Магазинная цена из каталога <strong>защищена</strong> от сайтовых акций — это и есть смысл отдельного каталога.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="now">
+      <div class="section-header"><span class="num">⏱</span><h2>Что делать на кассе прямо сейчас (до настройки)</h2></div>
+      <div class="section-content">
+        <p>Пока каталог не настроен, чтобы не стоять на кассе:</p>
+        <div class="step"><h4>Поправьте цену вручную в чеке</h4>
+          <p>На POS Pro кассир может <strong>изменить цену позиции прямо в чеке</strong>: отсканируйте товар → нажмите на позицию в корзине → измените цену на нужную → пробейте чек. Это временное решение на каждую продажу, пока не заработает каталог.</p>
+        </div>
+        <div class="alert alert-info"><span class="alert-icon">ℹ️</span><div>Это ручной обходной путь только на сегодня-завтра. Правильное постоянное решение — каталог (Шаги 1–2), после него цены подставляются сами.</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="section-header"><span class="num">❓</span><h2>Частые вопросы и ошибки</h2></div>
+      <div class="section-content">
+        <details class="faq"><summary>Касса всё равно показывает цену с сайта — что проверить?</summary><div class="a">
+          1) В рынке (Шаг 1) выбрана именно <strong>POS location</strong> (точка), а не страна. 2) Каталог в статусе <strong>Active</strong> и привязан к этому рынку. 3) Товар включён в каталог и у него стоит магазинная цена. 4) Приложение Shopify POS на кассе обновлено до версии <strong>10.3+</strong>. 5) Перезапустите приложение на кассе.
+        </div></details>
+        <details class="faq"><summary>Это не сломает цены на сайте?</summary><div class="a">
+          Нет — при условии, что цены вы задаёте <strong>в каталоге</strong>, а не в карточке товара. Каталог действует только на выбранную торговую точку.
+        </div></details>
+        <details class="faq"><summary>Нужно ли заводить второй магазин Shopify или копии товаров?</summary><div class="a">
+          Нет. Один магазин, один товар, один штрихкод, общий остаток. Разные цены делает каталог.
+        </div></details>
+        <details class="faq"><summary>Можно ли разные цены в Clichy и Gaité?</summary><div class="a">
+          Да. Для каждой точки можно сделать свой рынок и свой каталог с разными ценами. Или один каталог на несколько точек, если цены одинаковые.
+        </div></details>
+        <details class="faq"><summary>А штрихкоды? Почему часть товаров не сканируется?</summary><div class="a">
+          Касса читает поле <strong>Barcode</strong> (штрихкод), а не SKU (артикул). Не сканируются товары с <strong>пустым</strong> полем Barcode. Это правится сразу для всех: выгрузка товаров файлом → заполнить пустые штрихкоды → загрузить обратно. По каждому товару вручную не нужно.
+        </div></details>
+      </div>
+    </section>
+
+    <section class="section" id="sh">
+      <div class="section-header"><span class="num">★</span><h2>Saint-Honoré (новая точка)</h2></div>
+      <div class="section-content">
+        <p>Для нового бутика Saint-Honoré логика та же — свой рынок + свой каталог. Единственное отличие: сначала нужно <strong>создать саму точку</strong> в разделе <code>Settings → Locations → Add location</code>. После этого она появится в списке POS locations на Шаге 1, и дальше — те же шаги.</p>
+        <div class="alert alert-info"><span class="alert-icon">🤝</span><div>Эту часть (создание точки Saint-Honoré, рынка и каталога) можем настроить вместе на созвоне или я возьму на себя — как вам удобнее.</div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="footer">
+  Подготовлено John Galt Finance для Feel My Skin · 09.06.2026<br>
+  Источники: Shopify Help Center — <a href="https://help.shopify.com/en/manual/sell-in-person/markets">Retail markets</a>,
+  <a href="https://help.shopify.com/en/manual/sell-in-person/markets/manage">Creating and managing Retail markets</a>,
+  <a href="https://help.shopify.com/en/manual/markets/customizations/catalogs">Creating catalogs</a>.<br>
+  Требования: Shopify POS Pro + приложение POS версии 10.3 или выше.
+</footer>
+
+<script>
+document.querySelectorAll('.sidebar-nav a').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var t=document.querySelector(this.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+</script>
+</body>
+</html>
